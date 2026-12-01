@@ -1,1 +1,357 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><title>Dope Wars 2</title></head><body><h1>Dope Wars 2 - Wheel of Fate</h1><p>Full game files are being prepared. See the attached package for the complete playable version with tutorial video and Fate Wheel integration.</p><p>GitHub repo created for expansion.</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DEADFUSE DOPE WARS 2</title>
+<style>
+:root {
+  --neon-pink: #ff2a6d;
+  --neon-cyan: #05d9e8;
+  --neon-purple: #d300c5;
+  --bg: #0a0015;
+  --card: #120022;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.header {
+  background: linear-gradient(90deg, #000, #1a0033);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--neon-pink);
+  box-shadow: 0 0 20px var(--neon-pink);
+}
+.logo { font-weight: 900; font-size: 1.2rem; color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+.logo span { color: var(--neon-cyan); }
+.stats { font-size: 0.85rem; text-align: right; }
+.stats div { margin: 2px 0; }
+.nav {
+  display: flex;
+  background: #000;
+  border-bottom: 1px solid var(--neon-cyan);
+  overflow-x: auto;
+}
+.nav button {
+  flex: 1;
+  min-width: 80px;
+  background: transparent;
+  color: var(--neon-cyan);
+  border: none;
+  padding: 12px 8px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.nav button.active {
+  background: var(--neon-pink);
+  color: #000;
+  box-shadow: 0 0 15px var(--neon-pink);
+}
+.screen { display: none; padding: 12px; padding-bottom: 80px; }
+.screen.active { display: block; }
+.card {
+  background: var(--card);
+  border: 2px solid var(--neon-cyan);
+  border-radius: 12px;
+  margin: 10px 0;
+  padding: 12px;
+  box-shadow: 0 0 15px rgba(5, 217, 232, 0.4);
+  position: relative;
+}
+.card h3 { color: var(--neon-pink); margin-bottom: 6px; }
+.price { color: #0f0; font-size: 1.4rem; font-weight: bold; text-shadow: 0 0 8px #0f0; }
+.btn {
+  background: var(--neon-pink);
+  color: #000;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 4px;
+  box-shadow: 0 0 10px var(--neon-pink);
+}
+.btn:disabled { opacity: 0.5; }
+.expandable { cursor: pointer; transition: all 0.2s; }
+.expandable.expanded {
+  position: fixed;
+  top: 60px; left: 10px; right: 10px; bottom: 70px;
+  z-index: 100;
+  overflow: auto;
+  background: #1a0030;
+  border: 3px solid var(--neon-pink);
+  box-shadow: 0 0 40px var(--neon-pink);
+  padding: 16px;
+  font-size: 1.1rem;
+}
+.mini-btn { font-size: 0.7rem; padding: 4px 8px; }
+.footer-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #000;
+  display: flex;
+  border-top: 2px solid var(--neon-cyan);
+}
+.footer-nav button { flex: 1; padding: 14px; background: transparent; color: #fff; border: none; font-size: 0.8rem; }
+.bar { height: 8px; background: #333; border-radius: 4px; margin: 4px 0; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink)); }
+.character-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.char-card {
+  background: #1a0033;
+  border: 2px solid var(--neon-purple);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.char-card:hover { box-shadow: 0 0 15px var(--neon-purple); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">DEADFUSE <span>DOPE WARS</span></div>
+  <div class="stats">
+    <div>Cash: $<span id="cash">50000</span></div>
+    <div>Day: <span id="day">1</span> | LVL <span id="level">1</span></div>
+    <div>Net: $<span id="networth">50000</span></div>
+  </div>
+</div>
+<div class="nav" id="mainNav">
+  <button class="active" onclick="showScreen('map')">GLOBE</button>
+  <button onclick="showScreen('assets')">ASSETS</button>
+  <button onclick="showScreen('profile')">PROFILE</button>
+  <button onclick="showScreen('characters')">CREW</button>
+  <button onclick="showScreen('trade')">TRADE</button>
+</div>
+
+<!-- MAP / TRAVEL -->
+<div id="map" class="screen active">
+  <h2 style="color:var(--neon-cyan);margin-bottom:10px;">TRAVEL / LOCATIONS</h2>
+  <div id="locations"></div>
+  <button class="btn" onclick="nextDay()">NEXT DAY (Collect Revenue)</button>
+</div>
+
+<!-- ASSETS SHOP -->
+<div id="assets" class="screen">
+  <h2 style="color:var(--neon-cyan);">AVAILABLE ASSETS</h2>
+  <div id="assetList"></div>
+</div>
+
+<!-- PLAYER PROFILE -->
+<div id="profile" class="screen">
+  <div class="card expandable" onclick="toggleExpand(this)">
+    <h3>GHOST · The Shadow · LVL <span id="pLevel">1</span></h3>
+    <div>Net Worth: $<span id="pNet">50000</span></div>
+    <div>Base: Omni Inn Penthouse – Miami</div>
+    <div>Role: Operator / Investor / Smuggler</div>
+    <div class="bar"><div class="bar-fill" style="width:70%"></div></div> Power 70
+    <div class="bar"><div class="bar-fill" style="width:60%"></div></div> Prestige 60
+    <div class="bar"><div class="bar-fill" style="width:80%"></div></div> Respect 80
+    <div class="bar"><div class="bar-fill" style="width:50%"></div></div> Loyalty 50
+    <p style="margin-top:8px;font-size:0.8rem;color:#aaa;">Click to expand for full details</p>
+  </div>
+  <div class="card expandable" onclick="toggleExpand(this)">
+    <h3>OWNED ASSETS</h3>
+    <div id="ownedSummary"></div>
+  </div>
+  <div class="card expandable" onclick="toggleExpand(this)">
+    <h3>HEAT & UNDERWORLD</h3>
+    <div>Cops (Heat): <span id="heat">1</span>/5</div>
+    <div>Cartel Standing: 3/5</div>
+    <div>Overall Threat: MEDIUM</div>
+  </div>
+  <button class="btn" onclick="showScreen('map')">BACK TO GLOBE</button>
+</div>
+
+<!-- CHARACTERS -->
+<div id="characters" class="screen">
+  <h2 style="color:var(--neon-cyan);">CHARACTERS / CREW</h2>
+  <div class="character-grid" id="charGrid"></div>
+</div>
+
+<!-- TRADE (classic dope style lite) -->
+<div id="trade" class="screen">
+  <h2 style="color:var(--neon-cyan);">STREET TRADE</h2>
+  <p>Current Location: <span id="currentLoc">Miami</span></p>
+  <div id="drugs"></div>
+  <button class="btn" onclick="buyDrug()">Buy Low</button>
+  <button class="btn" onclick="sellDrug()">Sell High</button>
+</div>
+
+<div class="footer-nav">
+  <button onclick="showScreen('map')">GLOBE</button>
+  <button onclick="showScreen('profile')">PROFILE</button>
+  <button onclick="showScreen('assets')">BUY</button>
+</div>
+
+<script>
+const state = {
+  cash: 50000,
+  day: 1,
+  level: 1,
+  networth: 50000,
+  heat: 1,
+  location: 'Miami',
+  owned: [],
+  inventory: { weed: 0, coke: 0, meth: 0 },
+  characters: []
+};
+
+const locations = [
+  { name: 'Miami', travel: 500, region: 'USA' },
+  { name: 'London', travel: 2500, region: 'UK' },
+  { name: 'Beverly Hills', travel: 1800, region: 'CA' },
+  { name: 'Palm Springs', travel: 1500, region: 'CA' },
+  { name: 'Caribbean', travel: 4000, region: 'Island' }
+];
+
+const assets = [
+  { id: 'pagani', name: 'Pagani Huayra Roadster', type: 'vehicle', price: 3450000, location: 'Miami', daily: 0, desc: 'Hand-built hypercar, 754 HP' },
+  { id: 'lambo', name: 'Lamborghini Aventador', type: 'vehicle', price: 625000, location: 'Miami', daily: 0, desc: 'V12 Supercar, 759 HP' },
+  { id: 'delorean', name: '1981 DeLorean DMC-12 Time Machine', type: 'vehicle', price: 275000, location: 'Miami', daily: 0, desc: 'Back to the Future replica' },
+  { id: 'hummer', name: '2006 Hummer H2 Custom', type: 'vehicle', price: 24500, location: 'Miami', daily: 0, desc: 'Custom stance, 22" wheels' },
+  { id: 'belair', name: '1955 Chevy Bel Air Restomod', type: 'vehicle', price: 195000, location: 'Miami', daily: 0, desc: 'Supercharged LT4, 650 HP' },
+  { id: 'afterlife', name: 'The Afterlife Nightclub', type: 'business', price: 12500000, location: 'Miami', daily: 45000, desc: 'Miami premier nightlife' },
+  { id: 'teasers', name: 'Teasers Gentlemen\'s Club', type: 'business', price: 6750000, location: 'Miami', daily: 28000, desc: 'Ocean Drive adult entertainment' },
+  { id: 'trailer', name: 'South Beach Trailer Park', type: 'property', price: 12500000, location: 'Miami', daily: 42500, desc: '52 lots, income producing' },
+  { id: 'caylor', name: 'The Caylor Island Mega Complex', type: 'property', price: 1500000000, location: 'Caribbean', daily: 500000, desc: '1,200 acre private island' },
+  { id: 'castle', name: 'Avondale Castle', type: 'property', price: 31000000, location: 'London', daily: 85000, desc: 'Historic British castle, 52 acres' },
+  { id: 'beverly', name: 'Beverly Hills Estate', type: 'property', price: 7850000, location: 'Beverly Hills', daily: 22000, desc: 'Hillside luxury, city views' },
+  { id: 'palmsprings', name: 'Palm Springs Desert Modern', type: 'property', price: 985000, location: 'Palm Springs', daily: 3500, desc: '3 bed desert retreat' },
+  { id: 'omni', name: 'Omni Inn Penthouse', type: 'property', price: 2500000, location: 'Miami', daily: 8000, desc: 'Oceanfront luxury suite' }
+];
+
+const characters = [
+  'Scope','Zero','Bruiser','Siren','Merc','Katana','Maverick','Onyx','Drifter','Velvet',
+  'Cypher','Wraith','Titan','Rouge','Havoc','Indigo','Levy','Tempest','Judge','Ember',
+  'Talon','Lotus','Ransom','Phantom','Rio','Nyx','Toro','Whiskey','Santana','Ice',
+  'Voodoo','Kitsune','Grizz','Cobra','Dynamo','Scarlet','Bishop','Riptide','Sahara',
+  'Ravenous','Gunner','Zephyr','Kraken','Candy'
+];
+
+function load() {
+  const saved = localStorage.getItem('deadfuseDopeWars2');
+  if (saved) Object.assign(state, JSON.parse(saved));
+  renderAll();
+}
+function save() { localStorage.setItem('deadfuseDopeWars2', JSON.stringify(state)); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  event?.target?.classList?.add('active');
+}
+
+function toggleExpand(el) {
+  el.classList.toggle('expanded');
+}
+
+function ownsInLocation(loc) {
+  return state.owned.some(id => {
+    const a = assets.find(x => x.id === id);
+    return a && a.location === loc;
+  });
+}
+
+function travel(to) {
+  const loc = locations.find(l => l.name === to);
+  let cost = loc.travel;
+  if (ownsInLocation(to)) cost = Math.floor(cost / 2);
+  if (state.cash < cost) { alert('Not enough cash'); return; }
+  state.cash -= cost;
+  state.location = to;
+  alert(`Traveled to ${to} for $${cost.toLocaleString()}`);
+  save(); renderAll();
+}
+
+function buyAsset(id) {
+  const a = assets.find(x => x.id === id);
+  if (state.owned.includes(id)) return;
+  if (state.cash < a.price) { alert('Not enough cash'); return; }
+  state.cash -= a.price;
+  state.owned.push(id);
+  state.networth += a.price * 0.8;
+  alert(`Purchased ${a.name}`);
+  save(); renderAll();
+}
+
+function nextDay() {
+  state.day++;
+  let revenue = 0;
+  state.owned.forEach(id => {
+    const a = assets.find(x => x.id === id);
+    if (a && a.daily) revenue += a.daily;
+  });
+  state.cash += revenue;
+  state.networth += revenue;
+  if (state.day % 5 === 0) state.level++;
+  alert(`Day ${state.day}: +$${revenue.toLocaleString()} revenue`);
+  save(); renderAll();
+}
+
+function renderAll() {
+  document.getElementById('cash').textContent = state.cash.toLocaleString();
+  document.getElementById('day').textContent = state.day;
+  document.getElementById('level').textContent = state.level;
+  document.getElementById('networth').textContent = state.networth.toLocaleString();
+  document.getElementById('pLevel').textContent = state.level;
+  document.getElementById('pNet').textContent = state.networth.toLocaleString();
+  document.getElementById('heat').textContent = state.heat;
+  document.getElementById('currentLoc').textContent = state.location;
+
+  // Locations
+  const locDiv = document.getElementById('locations');
+  locDiv.innerHTML = locations.map(l => {
+    const half = ownsInLocation(l.name) ? ' (HALF PRICE - owned property)' : '';
+    const cost = ownsInLocation(l.name) ? Math.floor(l.travel/2) : l.travel;
+    return `<div class="card">
+      <h3>${l.name} ${l.region}</h3>
+      <div>Travel: $${cost.toLocaleString()}${half}</div>
+      <button class="btn" onclick="travel('${l.name}')">TRAVEL</button>
+    </div>`;
+  }).join('');
+
+  // Assets
+  const assetDiv = document.getElementById('assetList');
+  assetDiv.innerHTML = assets.map(a => {
+    const owned = state.owned.includes(a.id);
+    return `<div class="card">
+      <h3>${a.name}</h3>
+      <div class="price">$${a.price.toLocaleString()}</div>
+      <div>${a.desc}</div>
+      <div>Location: ${a.location} | Daily: $${(a.daily||0).toLocaleString()}</div>
+      <button class="btn" ${owned ? 'disabled' : ''} onclick="buyAsset('${a.id}')">${owned ? 'OWNED' : 'BUY'}</button>
+    </div>`;
+  }).join('');
+
+  // Owned summary
+  const ownedNames = state.owned.map(id => assets.find(a => a.id === id)?.name).filter(Boolean);
+  document.getElementById('ownedSummary').innerHTML = ownedNames.length 
+    ? ownedNames.map(n => `<div>• ${n}</div>`).join('') 
+    : '<div>None yet</div>';
+
+  // Characters
+  const grid = document.getElementById('charGrid');
+  grid.innerHTML = characters.map(c => `
+    <div class="char-card" onclick="alert('${c}\\n\\nFull profile: High-risk operator in the Deadfuse syndicate. Specialties vary. Click for deeper lore in future updates.')">${c}</div>
+  `).join('');
+}
+
+// Simple drug trade stubs
+function buyDrug() { state.inventory.weed += 10; state.cash -= 2000; save(); renderAll(); }
+function sellDrug() { if (state.inventory.weed >= 10) { state.inventory.weed -= 10; state.cash += 4500; save(); renderAll(); } }
+
+load();
+</script>
+</body>
+</html>
